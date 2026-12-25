@@ -23,9 +23,12 @@ from hashlib import sha1
 device='RMX2185'
 vendor='realme'
 
-with open('proprietary-files.txt', 'r') as f:
+devicePath = os.path.dirname(os.path.realpath(__file__))
+manifestPath = os.path.join(devicePath, 'proprietary-files.txt')
+vendorPath = os.path.join(devicePath, '../../../vendor', vendor, device, 'proprietary')
+
+with open(manifestPath, 'r') as f:
     lines = f.read().splitlines()
-vendorPath = '../../../vendor/' + vendor + '/' + device + '/proprietary'
 
 
 def cleanup():
@@ -69,5 +72,5 @@ if len(sys.argv) == 2 and sys.argv[1] == '-c':
 else:
     update()
 
-with open('proprietary-files.txt', 'w') as file:
+with open(manifestPath, 'w') as file:
     file.write('\n'.join(lines) + '\n')
