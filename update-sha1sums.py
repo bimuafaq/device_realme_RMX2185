@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 # Copyright (C) 2016 The CyanogenMod Project
 # Copyright (C) 2017-2020 The LineageOS Project
@@ -26,7 +26,6 @@ vendor='realme'
 with open('proprietary-files.txt', 'r') as f:
     lines = f.read().splitlines()
 vendorPath = '../../../vendor/' + vendor + '/' + device + '/proprietary'
-needSHA1 = False
 
 
 def cleanup():
@@ -40,6 +39,7 @@ def cleanup():
 
 
 def update():
+    needSHA1 = False
     for index, line in enumerate(lines):
         # Skip empty lines
         if len(line) == 0:
