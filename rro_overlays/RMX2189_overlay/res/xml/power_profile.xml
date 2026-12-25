@@ -154,7 +154,7 @@
        <value>62</value>  <!-- ~62mA -->
        <value>55</value>  <!-- ~55mA -->
    </array>
-   
+
    <array name="cpu.core_power.cluster1">
        <value>95</value>  <!-- ~95mA -->
        <value>89</value>  <!-- ~89mA -->
