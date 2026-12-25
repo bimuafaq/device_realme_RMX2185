@@ -20,7 +20,69 @@ set -e
 DEVICE=RMX2185
 VENDOR=realme
 
-# Load extract_utils and do some sanity checks
+usage() {
+    cat <<EOF
+Usage: ${0##*/} [options] [source]
+
+Extract proprietary files from a dump directory or adb (default).
+
+  -h, --help          Show this help and exit
+  -n, --no-cleanup    Keep existing vendor files
+  -k, --kang          Pass --kang to extract-utils
+  -s, --section NAME  Extract only this section and keep existing vendor files
+EOF
+}
+
+usage_error() {
+    echo "$1" >&2
+    usage >&2
+    exit 2
+}
+
+# Default to sanitizing the vendor folder before extraction
+CLEAN_VENDOR=true
+SRC=""
+KANG=""
+SECTION=""
+
+while [ "${#}" -gt 0 ]; do
+    case "${1}" in
+        -h | --help )
+                usage
+                exit 0
+                ;;
+        -n | --no-cleanup )
+                CLEAN_VENDOR=false
+                ;;
+        -k | --kang )
+                KANG="--kang"
+                ;;
+        -s | --section )
+                if [[ $# -lt 2 || $2 == -* || ! $2 =~ [^[:space:]] ]]; then
+                    usage_error "Expected a section name after ${1}"
+                fi
+                SECTION="${2}"
+                shift
+                CLEAN_VENDOR=false
+                ;;
+        -* )
+                usage_error "Unknown option ${1}"
+                ;;
+        * )
+                if [[ -n "${SRC}" || ! $1 =~ [^[:space:]] ]]; then
+                    usage_error "Expected a single non-empty source"
+                fi
+                SRC="${1}"
+                ;;
+    esac
+    shift
+done
+
+if [ -z "${SRC}" ]; then
+    SRC="adb"
+fi
+
+# Load extract_utils only after validating the arguments.
 MY_DIR="${BASH_SOURCE%/*}"
 if [[ ! -d "${MY_DIR}" ]]; then MY_DIR="${PWD}"; fi
 
@@ -32,32 +94,6 @@ if [ ! -f "${HELPER}" ]; then
     exit 1
 fi
 source "${HELPER}"
-
-# Default to sanitizing the vendor folder before extraction
-CLEAN_VENDOR=true
-
-while [ "${#}" -gt 0 ]; do
-    case "${1}" in
-        -n | --no-cleanup )
-                CLEAN_VENDOR=false
-                ;;
-        -k | --kang )
-                KANG="--kang"
-                ;;
-        -s | --section )
-                SECTION="${2}"; shift
-                CLEAN_VENDOR=false
-                ;;
-        * )
-                SRC="${1}"
-                ;;
-    esac
-    shift
-done
-
-if [ -z "${SRC}" ]; then
-    SRC="adb"
-fi
 
 # Initialize the helper
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" true "${CLEAN_VENDOR}"
