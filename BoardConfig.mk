@@ -137,8 +137,5 @@ BOARD_PLAT_PRIVATE_SEPOLICY_DIR := $(DEVICE_PATH)/sepolicy/private
 # Symbols
 TARGET_LD_SHIM_LIBS := /system/lib/libshowlogo.so|libshim_showlogo.so
 
-# Treble
-TARGET_COPY_OUT_PRODUCT := system/product
-
 # DPI
 TARGET_SCREEN_DENSITY := 320
